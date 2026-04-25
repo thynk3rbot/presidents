@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Presidential Research — Last 12 Presidents</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 18px;
+    line-height: 1.7;
+    background: #f8f6f1;
+    color: #1a1a1a;
+  }
+
+  header {
+    background: #1a2744;
+    color: #fff;
+    padding: 28px 40px;
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+  }
+  header h1 { font-size: 1.6rem; font-weight: bold; letter-spacing: 0.02em; }
+  header p  { font-size: 0.95rem; color: #a8b8d8; }
+
+  .container { max-width: 860px; margin: 0 auto; padding: 40px 24px; }
+
+  /* ── Search ── */
+  .search-box {
+    background: #fff;
+    border: 2px solid #c8cdd8;
+    border-radius: 8px;
+    padding: 28px;
+    margin-bottom: 32px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .search-box label {
+    display: block;
+    font-size: 1.05rem;
+    font-weight: bold;
+    color: #1a2744;
+    margin-bottom: 12px;
+  }
+  .search-row { display: flex; gap: 12px; }
+  .search-row input {
+    flex: 1;
+    font-size: 1.05rem;
+    font-family: inherit;
+    padding: 14px 18px;
+    border: 2px solid #c8cdd8;
+    border-radius: 6px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-row input:focus { border-color: #1a2744; }
+  .search-row button {
+    padding: 14px 30px;
+    background: #1a2744;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 1.05rem;
+    font-family: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s;
+  }
+  .search-row button:hover { background: #2a3d6e; }
+  .search-row button:disabled { background: #8a98b8; cursor: wait; }
+
+  .hint {
+    margin-top: 14px;
+    font-size: 0.88rem;
+    color: #666;
+  }
+  .hint strong { color: #1a2744; }
+
+  /* President quick-links */
+  .presidents-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+  .presidents-bar span { font-size: 0.85rem; color: #555; align-self: center; margin-right: 4px; font-weight: bold; }
+  .pres-btn {
+    padding: 6px 12px;
+    background: #fff;
+    border: 1px solid #c8cdd8;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-family: inherit;
+    cursor: pointer;
+    color: #1a2744;
+    transition: all 0.15s;
+  }
+  .pres-btn:hover { background: #1a2744; color: #fff; border-color: #1a2744; }
+
+  /* ── Answer card ── */
+  #results { display: none; }
+
+  .answer-card {
+    background: #fff;
+    border: 1px solid #d0d5e0;
+    border-left: 5px solid #1a2744;
+    border-radius: 8px;
+    padding: 28px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  .answer-card h2 { font-size: 1.1rem; color: #1a2744; margin-bottom: 16px; }
+  .answer-text { font-size: 1.0rem; line-height: 1.8; }
+  .answer-text p { margin-bottom: 12px; }
+
+  /* Sources */
+  .sources-section { margin-top: 24px; }
+  .sources-section h3 { font-size: 0.9rem; font-weight: bold; color: #555; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px; }
+  .source-item {
+    border: 1px solid #e0e5f0;
+    border-radius: 6px;
+    padding: 14px 18px;
+    margin-bottom: 10px;
+    background: #f8f9fc;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .source-item:hover { border-color: #1a2744; }
+  .source-item .source-title { font-weight: bold; font-size: 0.95rem; color: #1a2744; }
+  .source-item .source-meta { font-size: 0.82rem; color: #666; margin-top: 4px; }
+  .source-item .source-excerpt {
+    font-size: 0.92rem;
+    color: #333;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #dde3ef;
+    line-height: 1.6;
+    user-select: text;
+  }
+
+  /* Annotation tooltip */
+  #ann-tooltip {
+    display: none;
+    position: fixed;
+    background: #1a2744;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 6px;
+    font-size: 0.88rem;
+    font-family: Georgia, serif;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+    z-index: 1000;
+    max-width: 320px;
+  }
+  #ann-tooltip button {
+    display: block;
+    width: 100%;
+    margin-top: 8px;
+    padding: 8px;
+    background: #c5a028;
+    color: #1a1a1a;
+    border: none;
+    border-radius: 4px;
+    font-size: 0.88rem;
+    font-family: inherit;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  #ann-tooltip button:hover { background: #d4b030; }
+
+  /* Annotation modal */
+  #ann-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+  }
+  #ann-modal.open { display: flex; }
+  .modal-box {
+    background: #fff;
+    border-radius: 10px;
+    padding: 32px;
+    width: 560px;
+    max-width: 95vw;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+  }
+  .modal-box h3 { font-size: 1.1rem; color: #1a2744; margin-bottom: 16px; }
+  .modal-box .selected-preview {
+    background: #fff8e0;
+    border-left: 4px solid #c5a028;
+    padding: 12px 16px;
+    font-size: 0.92rem;
+    font-style: italic;
+    color: #444;
+    margin-bottom: 20px;
+    border-radius: 0 4px 4px 0;
+    max-height: 120px;
+    overflow-y: auto;
+  }
+  .modal-box label { font-size: 0.9rem; font-weight: bold; color: #333; display: block; margin-bottom: 8px; }
+  .modal-box textarea {
+    width: 100%;
+    font-size: 0.95rem;
+    font-family: Georgia, serif;
+    padding: 12px;
+    border: 2px solid #c8cdd8;
+    border-radius: 6px;
+    resize: vertical;
+    min-height: 100px;
+    outline: none;
+  }
+  .modal-box textarea:focus { border-color: #1a2744; }
+  .modal-actions { display: flex; gap: 12px; margin-top: 20px; justify-content: flex-end; }
+  .modal-actions button {
+    padding: 12px 24px;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.15s;
+  }
+  .btn-save { background: #1a2744; color: #fff; }
+  .btn-save:hover { background: #2a3d6e; }
+  .btn-cancel { background: #fff; color: #555; border-color: #c8cdd8; }
+  .btn-cancel:hover { border-color: #555; }
+
+  /* ── Notes panel ── */
+  .notes-section {
+    background: #fff;
+    border: 1px solid #d0d5e0;
+    border-radius: 8px;
+    padding: 28px;
+    margin-top: 32px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  .notes-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .notes-header h2 { font-size: 1.05rem; color: #1a2744; }
+  .btn-export {
+    padding: 10px 20px;
+    background: #2d6a2d;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-export:hover { background: #3a8a3a; }
+
+  #notes-list .empty-notes {
+    color: #888;
+    font-style: italic;
+    font-size: 0.95rem;
+    padding: 12px 0;
+  }
+  .note-item {
+    border: 1px solid #e8ecf4;
+    border-radius: 6px;
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    background: #fafbfd;
+  }
+  .note-quote {
+    font-style: italic;
+    color: #444;
+    font-size: 0.92rem;
+    border-left: 3px solid #c5a028;
+    padding-left: 12px;
+    margin-bottom: 10px;
+  }
+  .note-text { font-size: 0.95rem; color: #222; margin-bottom: 8px; }
+  .note-meta { font-size: 0.8rem; color: #888; display: flex; justify-content: space-between; align-items: center; }
+  .note-delete {
+    background: none;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    color: #888;
+    font-size: 0.8rem;
+    padding: 3px 10px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .note-delete:hover { color: #c0392b; border-color: #c0392b; }
+
+  /* ── Spinner ── */
+  .spinner {
+    display: inline-block;
+    width: 18px; height: 18px;
+    border: 3px solid rgba(255,255,255,0.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    vertical-align: middle;
+    margin-right: 8px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .error-msg {
+    background: #fdf0f0;
+    border: 1px solid #e8c0c0;
+    border-radius: 6px;
+    color: #8b2020;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    font-size: 0.95rem;
+  }
+
+  footer {
+    text-align: center;
+    padding: 40px 24px 28px;
+    font-size: 0.82rem;
+    color: #999;
+  }
+  footer a { color: #1a2744; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Presidential Research</h1>
+  <p>Citable sources only &mdash; American Presidency Project, Miller Center, National Archives, Library of Congress</p>
+</header>
+
+<div class="container">
+
+  <!-- Search -->
+  <div class="search-box">
+    <label for="q">Ask a research question about the last 12 presidents:</label>
+    <div class="search-row">
+      <input type="text" id="q" placeholder="e.g. How did Reagan handle the Iran-Contra affair?" autocomplete="off">
+      <button id="search-btn" onclick="doSearch()">Search</button>
+    </div>
+    <div class="hint">
+      <strong>Tip:</strong> Highlight any text in the results below, then click &ldquo;Add to Research Notes&rdquo; to save it.
+    </div>
+  </div>
+
+  <!-- Quick-links by president -->
+  <div class="presidents-bar">
+    <span>Jump to:</span>
+    <button class="pres-btn" onclick="setQ('Lyndon Johnson Great Society domestic policy')">LBJ</button>
+    <button class="pres-btn" onclick="setQ('Richard Nixon Watergate resignation foreign policy')">Nixon</button>
+    <button class="pres-btn" onclick="setQ('Gerald Ford pardon Nixon economy')">Ford</button>
+    <button class="pres-btn" onclick="setQ('Jimmy Carter energy crisis Camp David diplomacy')">Carter</button>
+    <button class="pres-btn" onclick="setQ('Ronald Reagan economic policy Cold War')">Reagan</button>
+    <button class="pres-btn" onclick="setQ('George H.W. Bush Gulf War foreign policy')">Bush 41</button>
+    <button class="pres-btn" onclick="setQ('Bill Clinton domestic policy impeachment')">Clinton</button>
+    <button class="pres-btn" onclick="setQ('George W. Bush September 11 Iraq War')">Bush 43</button>
+    <button class="pres-btn" onclick="setQ('Barack Obama healthcare reform Affordable Care Act')">Obama</button>
+    <button class="pres-btn" onclick="setQ('Donald Trump first term executive orders immigration')">Trump 45</button>
+    <button class="pres-btn" onclick="setQ('Joe Biden infrastructure policy foreign policy Ukraine')">Biden</button>
+    <button class="pres-btn" onclick="setQ('Donald Trump second term 2025 executive actions')">Trump 47</button>
+  </div>
+
+  <!-- Results -->
+  <div id="results">
+    <div id="error-area"></div>
+
+    <div class="answer-card" id="answer-card" style="display:none">
+      <h2 id="answer-heading">Answer</h2>
+      <div class="answer-text" id="answer-text"></div>
+      <div class="sources-section" id="sources-section" style="display:none">
+        <h3>Sources</h3>
+        <div id="sources-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Research Notes -->
+  <div class="notes-section">
+    <div class="notes-header">
+      <h2>&#128221; Your Research Notes</h2>
+      <button class="btn-export" onclick="exportNotes()">&#8595; Export All Notes</button>
+    </div>
+    <div id="notes-list"><p class="empty-notes">No notes yet. Highlight text in the results and click &ldquo;Add to Research Notes&rdquo; to get started.</p></div>
+  </div>
+
+</div>
+
+<!-- Annotation tooltip (appears on text selection) -->
+<div id="ann-tooltip">
+  <div id="ann-tooltip-preview" style="font-size:0.82rem;opacity:0.85;margin-bottom:4px;max-height:60px;overflow:hidden;"></div>
+  <button onclick="openAnnotationModal()">&#43; Add to Research Notes</button>
+</div>
+
+<!-- Annotation modal -->
+<div id="ann-modal">
+  <div class="modal-box">
+    <h3>Add to Research Notes</h3>
+    <div class="selected-preview" id="modal-preview"></div>
+    <label for="note-text">Your note (optional):</label>
+    <textarea id="note-text" placeholder="Your thoughts, context, or citation information..."></textarea>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveAnnotation()">Save to Notes</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Sources: <a href="https://www.presidency.ucsb.edu" target="_blank">American Presidency Project</a> &bull;
+  <a href="https://millercenter.org" target="_blank">Miller Center, UVA</a> &bull;
+  <a href="https://www.archives.gov/presidential-libraries" target="_blank">National Archives</a> &bull;
+  <a href="https://www.loc.gov" target="_blank">Library of Congress</a> &bull;
+  <a href="https://avalon.law.yale.edu" target="_blank">Avalon Project, Yale</a>
+</footer>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────────
+let currentSelection = '';
+let currentDocId = '';
+let currentSource = '';
+let tooltipTimer = null;
+
+// ── Search ─────────────────────────────────────────────────────────────────
+function setQ(text) {
+  document.getElementById('q').value = text;
+  doSearch();
+}
+
+async function doSearch() {
+  const q = document.getElementById('q').value.trim();
+  if (!q) { document.getElementById('q').focus(); return; }
+
+  const btn = document.getElementById('search-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Searching…';
+
+  document.getElementById('results').style.display = 'block';
+  document.getElementById('error-area').innerHTML = '';
+  document.getElementById('answer-card').style.display = 'none';
+  document.getElementById('sources-section').style.display = 'none';
+  document.getElementById('sources-list').innerHTML = '';
+
+  try {
+    const resp = await fetch('/api/search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: q })
+    });
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({ detail: resp.statusText }));
+      throw new Error(err.detail || `Server error ${resp.status}`);
+    }
+    const data = await resp.json();
+    renderAnswer(q, data);
+  } catch (e) {
+    document.getElementById('error-area').innerHTML =
+      `<div class="error-msg"><strong>Could not retrieve results.</strong> ${e.message}</div>`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Search';
+  }
+}
+
+function renderAnswer(q, data) {
+  const card = document.getElementById('answer-card');
+  card.style.display = 'block';
+  document.getElementById('answer-heading').textContent = 'Answer';
+
+  // Format answer text
+  const raw = (data.answer || 'No answer returned.').replace(/\n\n/g, '\n').trim();
+  const paras = raw.split('\n').filter(l => l.trim()).map(l => `<p>${escHtml(l)}</p>`).join('');
+  document.getElementById('answer-text').innerHTML = paras;
+
+  // Sources
+  const sources = data.sources || [];
+  if (sources.length) {
+    document.getElementById('sources-section').style.display = 'block';
+    const sl = document.getElementById('sources-list');
+    sl.innerHTML = '';
+    sources.forEach((s, i) => {
+      const id = 'src-' + i;
+      const div = document.createElement('div');
+      div.className = 'source-item';
+      div.id = id;
+      const title = s.title || s.source || 'Source';
+      const meta = [s.institution, s.date, s.url].filter(Boolean).join(' &bull; ');
+      const excerpt = s.excerpt || s.content || s.text || '';
+      div.innerHTML = `
+        <div class="source-title">${escHtml(title)}</div>
+        ${meta ? `<div class="source-meta">${meta}</div>` : ''}
+        ${excerpt ? `<div class="source-excerpt">${escHtml(excerpt.substring(0, 600))}${excerpt.length > 600 ? '…' : ''}</div>` : ''}
+      `;
+      div.dataset.docId = s.id || id;
+      div.dataset.source = title;
+      sl.appendChild(div);
+    });
+  }
+}
+
+// ── Text selection → annotation ────────────────────────────────────────────
+document.addEventListener('mouseup', () => {
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed) { hideTooltip(); return; }
+  const text = sel.toString().trim();
+  if (text.length < 20) { hideTooltip(); return; }
+
+  // Find containing source item
+  let node = sel.anchorNode;
+  let srcEl = null;
+  while (node && node !== document.body) {
+    if (node.classList && (node.classList.contains('source-item') || node.classList.contains('answer-text'))) {
+      srcEl = node;
+      break;
+    }
+    node = node.parentNode;
+  }
+
+  currentSelection = text;
+  currentDocId = srcEl ? (srcEl.dataset?.docId || 'answer') : 'answer';
+  currentSource = srcEl ? (srcEl.dataset?.source || 'Answer') : 'Answer';
+
+  const range = sel.getRangeAt(0);
+  const rect = range.getBoundingClientRect();
+  showTooltip(text, rect);
+});
+
+document.addEventListener('mousedown', (e) => {
+  if (!document.getElementById('ann-tooltip').contains(e.target)) hideTooltip();
+});
+
+function showTooltip(text, rect) {
+  const tip = document.getElementById('ann-tooltip');
+  document.getElementById('ann-tooltip-preview').textContent = text.length > 120 ? text.substring(0, 120) + '…' : text;
+  tip.style.display = 'block';
+  const tipW = 300;
+  let left = rect.left + rect.width / 2 - tipW / 2;
+  left = Math.max(8, Math.min(window.innerWidth - tipW - 8, left));
+  tip.style.left = left + 'px';
+  tip.style.top = (window.scrollY + rect.top - tip.offsetHeight - 12) + 'px';
+  // reposition after paint
+  requestAnimationFrame(() => {
+    tip.style.top = (window.scrollY + rect.top - tip.offsetHeight - 12) + 'px';
+  });
+}
+
+function hideTooltip() {
+  document.getElementById('ann-tooltip').style.display = 'none';
+}
+
+function openAnnotationModal() {
+  hideTooltip();
+  document.getElementById('modal-preview').textContent = currentSelection;
+  document.getElementById('note-text').value = '';
+  document.getElementById('ann-modal').classList.add('open');
+  setTimeout(() => document.getElementById('note-text').focus(), 80);
+}
+
+function closeModal() {
+  document.getElementById('ann-modal').classList.remove('open');
+}
+
+document.getElementById('ann-modal').addEventListener('click', (e) => {
+  if (e.target === document.getElementById('ann-modal')) closeModal();
+});
+
+async function saveAnnotation() {
+  const note = document.getElementById('note-text').value.trim();
+  const payload = {
+    doc_id: currentDocId,
+    source: currentSource,
+    selected_text: currentSelection,
+    note: note,
+  };
+  try {
+    const resp = await fetch('/api/annotations', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!resp.ok) throw new Error('Save failed');
+    closeModal();
+    loadNotes();
+  } catch (e) {
+    alert('Could not save note. Please try again.');
+  }
+}
+
+// ── Notes panel ────────────────────────────────────────────────────────────
+async function loadNotes() {
+  try {
+    const resp = await fetch('/api/annotations');
+    if (!resp.ok) return;
+    const data = await resp.json();
+    renderNotes(data.annotations || []);
+  } catch (_) {}
+}
+
+function renderNotes(notes) {
+  const el = document.getElementById('notes-list');
+  if (!notes.length) {
+    el.innerHTML = '<p class="empty-notes">No notes yet. Highlight text in the results and click &ldquo;Add to Research Notes&rdquo; to get started.</p>';
+    return;
+  }
+  el.innerHTML = notes.map(n => `
+    <div class="note-item" data-id="${n.id}">
+      <div class="note-quote">${escHtml(n.selected_text.substring(0, 300))}${n.selected_text.length > 300 ? '…' : ''}</div>
+      ${n.note ? `<div class="note-text">${escHtml(n.note)}</div>` : ''}
+      <div class="note-meta">
+        <span><strong>${escHtml(n.source)}</strong> &bull; ${new Date(n.created_at * 1000).toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' })}</span>
+        <button class="note-delete" onclick="deleteNote('${n.id}')">Delete</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function deleteNote(id) {
+  if (!confirm('Delete this note?')) return;
+  await fetch(`/api/annotations/${id}`, { method: 'DELETE' });
+  loadNotes();
+}
+
+async function exportNotes() {
+  window.location = '/api/export';
+}
+
+// ── Utilities ──────────────────────────────────────────────────────────────
+function escHtml(s) {
+  return String(s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+document.getElementById('q').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doSearch();
+});
+
+// Load notes on start
+loadNotes();
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+[Unit]
+Description=Presidential Research — FastAPI app
+After=network.target
+
+[Service]
+Type=simple
+User=presidents
+WorkingDirectory=/opt/presidents
+ExecStart=/opt/presidents/venv/bin/uvicorn server:app --host 127.0.0.1 --port 8420
+Restart=on-failure
+RestartSec=5
+Environment=ANNIE_URL=http://localhost:8403
+Environment=DB_PATH=/var/lib/presidents/annotations.db
+
+[Install]
+WantedBy=multi-user.target

@@ -322,6 +322,40 @@
     font-size: 0.95rem;
   }
 
+  /* ── License banner ── */
+  #license-banner {
+    display: none;
+    background: #7a3000;
+    color: #fff;
+    text-align: center;
+    padding: 12px 24px;
+    font-size: 0.95rem;
+    font-family: Georgia, serif;
+  }
+  #license-banner.warn { background: #7a5800; }
+
+  /* Expired overlay */
+  #expired-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10,10,20,0.88);
+    z-index: 9000;
+    align-items: center;
+    justify-content: center;
+  }
+  #expired-overlay.show { display: flex; }
+  .expired-box {
+    background: #fff;
+    border-radius: 12px;
+    padding: 48px 40px;
+    max-width: 480px;
+    text-align: center;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+  }
+  .expired-box h2 { font-size: 1.4rem; color: #8b0000; margin-bottom: 16px; }
+  .expired-box p  { color: #444; font-size: 1.0rem; line-height: 1.7; }
+
   footer {
     text-align: center;
     padding: 40px 24px 28px;
@@ -332,6 +366,16 @@
 </style>
 </head>
 <body>
+
+<div id="license-banner"></div>
+
+<div id="expired-overlay">
+  <div class="expired-box">
+    <h2>Demo Period Ended</h2>
+    <p>This research tool was provided as a time-limited demonstration.<br><br>
+    To continue access, please contact <strong>Steven Williams</strong>.</p>
+  </div>
+</div>
 
 <header>
   <h1>Presidential Research</h1>
@@ -645,6 +689,24 @@ document.getElementById('q').addEventListener('keydown', e => {
 
 // Load notes on start
 loadNotes();
+
+// License check
+(async function checkLicense() {
+  try {
+    const r = await fetch('/api/license');
+    if (!r.ok) return;
+    const lic = await r.json();
+    if (!lic.demo) return;
+    if (lic.expired) {
+      document.getElementById('expired-overlay').classList.add('show');
+    } else if (lic.banner) {
+      const el = document.getElementById('license-banner');
+      el.textContent = lic.banner;
+      el.className = lic.days_left <= 2 ? '' : 'warn';
+      el.style.display = 'block';
+    }
+  } catch (_) {}
+})();
 </script>
 </body>
 </html>

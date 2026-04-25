@@ -19,10 +19,12 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 import httpx
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
+
+import license as _lic
 
 ANNIE_URL = os.getenv("ANNIE_URL", "http://localhost:8403")
 DOMAIN = "us_presidents"
@@ -79,8 +81,16 @@ async def index():
     return FileResponse(str(Path(__file__).parent / "static" / "index.html"))
 
 
+@app.get("/api/license")
+async def license_status():
+    return _lic.status()
+
+
 @app.post("/api/search")
 async def search(req: SearchRequest):
+    lic = _lic.status()
+    if lic["expired"]:
+        raise HTTPException(402, "License expired. Contact your administrator.")
     if not req.question.strip():
         raise HTTPException(400, "question required")
     try:

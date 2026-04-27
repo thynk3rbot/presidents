@@ -1,0 +1,91 @@
+[
+  {
+    "started_at": "2026-04-27T05:38:20.075054+00:00",
+    "elapsed_s": 3.7,
+    "ok": true,
+    "doc_count": 0,
+    "changes": {
+      "added": [],
+      "modified": [],
+      "deleted": []
+    },
+    "rebuild_triggered": false,
+    "rebuild_result": {
+      "skipped": true
+    },
+    "smoke_test": {
+      "skipped": true
+    },
+    "dry_run": true
+  },
+  {
+    "started_at": "2026-04-27T05:38:40.141194+00:00",
+    "elapsed_s": 2.7,
+    "ok": true,
+    "doc_count": 47,
+    "changes": {
+      "added": [
+        "01-washington.md",
+        "02-adams.md",
+        "03-jefferson.md",
+        "04-madison.md",
+        "05-monroe.md",
+        "06-jq-adams.md",
+        "07-jackson.md",
+        "08-van-buren.md",
+        "09-wh-harrison.md",
+        "10-tyler.md",
+        "11-polk.md",
+        "12-taylor.md",
+        "13-fillmore.md",
+        "14-pierce.md",
+        "15-buchanan.md",
+        "16-lincoln.md",
+        "17-aj-johnson.md",
+        "18-grant.md",
+        "19-hayes.md",
+        "20-garfield.md",
+        "21-arthur.md",
+        "22-cleveland-1.md",
+        "23-b-harrison.md",
+        "24-cleveland-2.md",
+        "25-mckinley.md",
+        "26-t-roosevelt.md",
+        "27-taft.md",
+        "28-wilson.md",
+        "29-harding.md",
+        "30-coolidge.md",
+        "31-hoover.md",
+        "32-fdr.md",
+        "33-truman.md",
+        "34-eisenhower.md",
+        "35-kennedy.md",
+        "36-johnson.md",
+        "37-nixon.md",
+        "38-ford.md",
+        "39-carter.md",
+        "40-reagan.md",
+        "41-bush.md",
+        "42-clinton.md",
+        "43-bush.md",
+        "44-obama.md",
+        "45-trump.md",
+        "46-biden.md",
+        "47-trump.md"
+      ],
+      "modified": [],
+      "deleted": []
+    },
+    "rebuild_triggered": true,
+    "rebuild_result": {
+      "ok": true,
+      "dry_run": true,
+      "message": "skipped (dry-run)"
+    },
+    "smoke_test": {
+      "ok": true,
+      "dry_run": true
+    },
+    "dry_run": true
+  }
+]

@@ -96,7 +96,7 @@ async def search(req: SearchRequest):
     try:
         async with httpx.AsyncClient(timeout=30.0) as client:
             resp = await client.post(
-                f"{ANNIE_URL}/api/kb/query",
+                f"{ANNIE_URL}/api/wp/query",
                 json={"question": req.question, "domain": DOMAIN},
             )
             resp.raise_for_status()
